@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Code for You</title>
+    <style>
+        /* --- CSS: Ang Design at Style --- */
+        
+        body {
+            background-color: #0d1117; /* Dark background parang coding terminal */
+            color: #c9d1d9; /* Light gray text color */
+            font-family: 'Courier New', Courier, monospace; /* Monospace font */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Para walang scrollbars */
+        }
+
+        #coding-terminal {
+            width: 90%;
+            max-width: 650px;
+            background-color: #161b22;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            display: block; /* Papalitan to ng JS mamaya */
+        }
+
+        .command {
+            color: #58a6ff; /* Blue color para sa '>' prompts */
+        }
+
+        .typing-text {
+            margin-bottom: 15px;
+            min-height: 1.2em;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1em;
+            background-color: #c9d1d9;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* --- CSS para sa Surprise Scene --- */
+        #surprise-scene {
+            display: none; /* Nakatago muna ito */
+            text-align: center;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .birthday-cake {
+            font-size: 100px;
+            cursor: pointer; /* Magmumukhang clickable */
+            transition: transform 0.3s ease;
+        }
+
+        .birthday-cake:hover {
+            transform: scale(1.1); /* Laki ng konti pag nira-rollover */
+        }
+
+        #final-message {
+            color: #ff79c6; /* Pinkish color */
+            font-size: 2em;
+            margin-top: 20px;
+            text-shadow: 0 0 10px rgba(255,121,198,0.5);
+        }
+
+        #instruction {
+            color: #8b949e;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        /* Responsive design para sa mobile */
+        @media (max-width: 600px) {
+            #final-message { font-size: 1.5em; }
+            .birthday-cake { font-size: 80px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="coding-terminal">
+        <div id="text-container"></div>
+    </div>
+
+    <div id="surprise-scene">
+        <div class="birthday-cake" onclick="blowCandle()">🎂</div>
+        <h1 id="final-message">Happy Birthday, Tina! ✨</h1>
+        <p id="instruction">I-click ang cake para i-blow ang candle!</p>
+    </div>
+
+    <script>
+        // Ang mga text na ita-type (pwede mo itong palitan!)
+        const linesToType = [
+            "> initialize surprise_protocol.exe",
+            "...",
+            "> loading user_data: 'tina'",
+            "> extracting birth_date...",
+            "...",
+            "> match found: today is your birthday!",
+            "...",
+            "> so i coded this small program for you:",
+            "..."
+        ];
+
+        const textContainer = document.getElementById('text-container');
+        const terminal = document.getElementById('coding-terminal');
+        const surpriseScene = document.getElementById('surprise-scene');
+        
+        let lineIndex = 0;
+
+        // Function para sa 'typing' effect
+        function typeLine(text, currentLineElement, callback) {
+            let charIndex = 0;
+            
+            function typeChar() {
+                if (charIndex < text.length) {
+                    currentLineElement.innerHTML += text.charAt(charIndex);
+                    charIndex++;
+                    // Bilis ng pag-type (mas maliit, mas mabilis)
+                    let typingSpeed = text.charAt(charIndex-1) === '.' ? 300 : 50;
+                    setTimeout(typeChar, typingSpeed);
+                } else {
+                    // Tapos na ang linya, tanggalin ang cursor dito
+                    callback();
+                }
+            }
+            typeChar();
+        }
+
+        // Function para i-manage ang bawat linya
+        function startTypingSequence() {
+            if (lineIndex < linesToType.length) {
+                const newLine = document.createElement('div');
+                newLine.className = 'typing-text';
+                
+                // Dagdagan ng styling kung nagsisimula sa '>'
+                if (linesToType[lineIndex].startsWith('>')) {
+                    newLine.innerHTML = '<span class="command">></span> ';
+                    // Ita-type lang yung rest ng text after '>'
+                    const textToType = linesToType[lineIndex].substring(2);
+                    
+                    // Maglagay ng cursor
+                    const cursor = document.createElement('span');
+                    cursor.className = 'cursor';
+                    newLine.appendChild(cursor);
+                    textContainer.appendChild(newLine);
+                    
+                    // Simulan ang pag-type sa tabi ng '>'
+                    typeLine(textToType, newLine, () => {
+                        // Pag tapos na, ilipat ang cursor sa susunod na linya
+                        lineIndex++;
+                        // Konting delay bago ang susunod na linya
+                        setTimeout(startTypingSequence, 800); 
+                    });
+
+                } else {
+                    // Kung '...' lang, i-type agad
+                    newLine.innerHTML = linesToType[lineIndex];
+                    textContainer.appendChild(newLine);
+                    lineIndex++;
+                    setTimeout(startTypingSequence, 1000);
+                }
+                
+                // Laging mag-scroll sa baba
+                window.scrollTo(0, document.body.scrollHeight);
+
+            } else {
+                // Pag tapos na lahat ng linya, ipakita ang surprise!
+                setTimeout(showSurprise, 1500);
+            }
+        }
+
+        // Function para lumabas ang surprise scene
+        function showSurprise() {
+            terminal.style.display = 'none'; // Itago ang terminal
+            surpriseScene.style.display = 'block'; // Ipakita ang cake
+        }
+
+        // Function pag ni-click ang cake (pampatay ng kandila)
+        function blowCandle() {
+            const cakeEmoji = document.querySelector('.birthday-cake');
+            const message = document.getElementById('final-message');
+            const instruction = document.getElementById('instruction');
+
+            // Palitan ang emoji ng cake
+            cakeEmoji.innerHTML = "🍰"; // From full cake to a slice
+            message.innerText = "Sana magustuhan mo! ❤️";
+            instruction.innerText = "(Sent with love by Matthew)";
+            
+            // Konting animation sa text
+            message.style.animation = 'fadeIn 1s ease';
+        }
+
+        // Simulan ang lahat pagka-load ng page
+        window.onload = startTypingSequence;
+
+    </script>
+</body>
+</html>
